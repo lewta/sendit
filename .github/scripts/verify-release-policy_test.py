@@ -68,7 +68,7 @@ class ReleasePolicy(unittest.TestCase):
         self.assertNotIn('${{ secrets.GITHUB_TOKEN }}', text)
         self.assertEqual(text.count('persist-credentials: false'), 2)
 
-        action = 'actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510'
+        action = 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
         self.assertIn(action, text)
         self.assertEqual(text.count(action), 2)
         self.assertIn('id: release-tag-token', text)

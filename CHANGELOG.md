@@ -52,6 +52,7 @@
 - Bumped github/codeql-action group (init/autobuild/analyze/upload-sarif) from v4.38.3 to v4.39.1 for upstream fixes.
 - Bumped `actions/setup-go` from v7.0.0 to v7.1.0 in CI, documentation, security, and release workflows while retaining the repository's configured Go version.
 - Update `modernc.org/sqlite` from v1.61.1 to v1.62.0 with its required `modernc.org/libc` v1.80.1 dependency.
+- Update `modernc.org/sqlite` to v1.63.0 for upstream query performance and correctness fixes.
 
 
 ## [1.8.3] - 2026-10-21

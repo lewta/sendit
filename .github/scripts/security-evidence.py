@@ -410,42 +410,20 @@ def run_process(command, root, env):
                  "finished_at": finished, "result_sha256": digest(raw), "stderr_bytes": error_bytes}
 
 
-def parse_exception(text):
-    # Intentionally not a TOML implementation: one known exception, simple
-    # unescaped double-quoted strings, bare ISO date, no alternate syntax.
-    result = {}
-    header = False
+def require_no_osv_overrides(text):
+    # No scanner settings or suppressions are approved in the current policy.
     for raw in text.split("\n"):
         line = raw.rstrip("\r").strip(" \t")
-        require(all(ord(char) >= 32 or char == "\t" for char in line), "invalid exception control character")
-        if not line or line.startswith("#"):
-            continue
-        if line == "[[IgnoredVulns]]":
-            require(not header, "duplicate exception block")
-            header = True
-            continue
-        require(header, "missing exception block")
-        match = re.fullmatch(r'(id|ignoreUntil|reason)[ \t]*=[ \t]*("[^"\\\r\n]*"|[0-9]{4}-[0-9]{2}-[0-9]{2})', line)
-        require(match is not None, "unsupported exception syntax")
-        key, value = match.groups()
-        require(key not in result, "duplicate exception field")
-        require((key == "ignoreUntil") != value.startswith('"'), "invalid exception field syntax")
-        result[key] = value.strip('"')
-    require(set(result) == {"id", "ignoreUntil", "reason"} and result["id"] == "GO-2026-5932" and result["reason"], "invalid known exception")
-    dt.date.fromisoformat(result["ignoreUntil"])
-    return result
+        require(all(ord(char) >= 32 or char == "\t" for char in line), "invalid OSV configuration control character")
+        require(not line or line.startswith("#"), "OSV configuration must contain only comments and blank lines")
 
 
-def check_exception(root, manifest):
-    config = parse_exception((Path(root) / "osv-scanner.toml").read_text())
-    expiry = dt.date.fromisoformat(config["ignoreUntil"])
-    require(dt.datetime.now(dt.timezone.utc).date() < expiry,
-            "GO-2026-5932 exception expired")
-    require(expiry <= dt.date(2026, 12, 6), "exception renewal requires package-closure review")
+def check_openpgp_closure(manifest):
+    prefix = "golang.org/x/crypto/openpgp"
     for context in manifest["contexts"]:
-        require(not any(p == "golang.org/x/crypto/openpgp" or p.startswith("golang.org/x/crypto/openpgp/")
-                        for p in context["packages"]), "GO-2026-5932 affected package entered source closure")
-    return {"id": "GO-2026-5932", "expires": expiry.isoformat(), "affected_packages_absent": True,
+        require(not any(p == prefix or p.startswith(prefix + "/") for p in context["packages"]),
+                "GO-2026-5932 affected package entered source closure")
+    return {"advisory": "GO-2026-5932", "affected_packages_absent": True,
             "contexts": [c["id"] for c in manifest["contexts"]]}
 
 
@@ -503,8 +481,8 @@ def scan(root, output, osv_result, osv_outcome):
     require(not output.exists(), "refuse stale evidence directory")
     output.mkdir(parents=True)
     manifest = generate_contexts(root, output / "contexts.json")
-    exception = check_exception(root, manifest)
-    write_json(output / "exception.json", exception)
+    require_no_osv_overrides((root / "osv-scanner.toml").read_text(encoding="utf-8"))
+    write_json(output / "openpgp-closure.json", check_openpgp_closure(manifest))
     statuses = []
     for context in manifest["contexts"]:
         dest = output / context["id"]

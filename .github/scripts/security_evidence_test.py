@@ -220,7 +220,7 @@ class ScannerBoundaryTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         (self.root / "go.mod").write_text("module example.org/fixture\n\ngo 1.26.11\n")
         (self.root / "main.go").write_text("package fixture\nconst X = 1\n")
-        (self.root / "osv-scanner.toml").write_text('[[IgnoredVulns]]\nid = "GO-2026-5932"\nignoreUntil = 2026-12-06\nreason = "Package closure checked"\n')
+        (self.root / "osv-scanner.toml").write_text("# No advisory suppressions.\n")
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
         subprocess.run(["git", "-C", str(self.root), "add", "."], check=True)
         subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.org", "commit", "-qm", "fixture"], check=True)
@@ -367,22 +367,42 @@ runpy.run_path(str(script), run_name="__main__")
                     for artifact in self.output.rglob("*.json"):
                         self.assertNotIn(value, artifact.read_text(), str(artifact))
 
-    def test_exception_expiry_blocks(self):
+    def test_all_contexts_complete_at_and_after_retired_cutoff(self):
         for day in (6, 7):
             at = f"2026-12-{day:02d}T00:00:00Z"
             with self.subTest(at=at):
-                self.output = self.root / f"expired-{day}"
+                self.output = self.root / f"post-cutoff-{day}"
                 result = self.run_scans(at=at)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("GO-2026-5932 exception expired", result.stderr)
-                self.assertFalse(list(self.output.glob("*/completion.json")))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                contexts = json.loads((self.output / "contexts.json").read_text())["contexts"]
+                expected = {c["id"] for c in contexts}
+                self.assertEqual(len(expected), 11)
+                self.assertEqual({p.parent.name for p in self.output.glob("*/completion.json")}, expected)
+                self.assertEqual({p.parent.name for p in self.output.glob("*/evaluation.json")}, expected)
+                summary = json.loads((self.output / "summary.json").read_text())
+                self.assertEqual({c["context"]: c["status"] for c in summary["contexts"]},
+                                 dict.fromkeys(expected, "complete"))
+                closure = json.loads((self.output / "openpgp-closure.json").read_text())
+                self.assertEqual(set(closure["contexts"]), expected)
+                self.assertTrue(closure["affected_packages_absent"])
+                self.assertFalse((self.output / "exception.json").exists())
 
-    def test_exception_blocks_any_affected_package_in_any_context(self):
+    def test_wrapper_blocks_reintroduced_osv_ignore(self):
+        (self.root / "osv-scanner.toml").write_text('[[IgnoredVulns]]\nid = "GO-2026-5932"\n')
+        result = self.run_scans(at="2026-12-07T00:00:00Z")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("OSV configuration must contain only comments and blank lines", result.stderr)
+        self.assertFalse(list(self.output.glob("*/completion.json")))
+        self.assertFalse((self.output / "openpgp-closure.json").exists())
+
+    def test_openpgp_check_blocks_affected_package_in_any_context(self):
+        check = load_evidence().check_openpgp_closure
+        safe = {"id": "linux-amd64", "packages": ["example.org/openpgp", "golang.org/x/crypto/openpgphelper"]}
         for package in ("golang.org/x/crypto/openpgp", "golang.org/x/crypto/openpgp/armor"):
             with self.subTest(package=package):
-                with mock.patch.object(dt, "datetime", fixture_datetime(BEFORE_EXCEPTION_CUTOFF)):
-                    with self.assertRaisesRegex(ValueError, "affected package"):
-                        load_evidence().check_exception(self.root, {"contexts": [{"id": "windows-arm64", "packages": [package]}]})
+                with self.assertRaisesRegex(ValueError, "affected package"):
+                    check({"contexts": [safe, {"id": "windows-arm64", "packages": [package]}]})
+        self.assertEqual(check({"contexts": [safe]})["contexts"], ["linux-amd64"])
 
 
 class MetadataValidationTest(unittest.TestCase):
@@ -435,19 +455,14 @@ class MetadataValidationTest(unittest.TestCase):
                 self.evaluate(data)
 
 
-class ExceptionSyntaxTest(unittest.TestCase):
-    def test_only_one_known_simple_exception_block_is_accepted(self):
-        parser = load_evidence().parse_exception
-        good = '[[IgnoredVulns]]\nid = "GO-2026-5932"\nignoreUntil = 2026-12-06\nreason = "Closure evidence"\n'
-        self.assertEqual(parser(good)["ignoreUntil"], "2026-12-06")
-        for text in (good + good, good + 'id = "GO-2026-5932"\n', good.replace('"GO-2026-5932"', "'GO-2026-5932'"),
-                     good.replace("ignoreUntil =", '"ignoreUntil" ='), good.replace("2026-12-06", '"2026-12-06"'),
-                     good.replace("reason =", "unknown ="), good.replace('"Closure evidence"', '"""Closure evidence"""'),
-                     good.replace("Closure evidence", "bad\x00reason"), good.replace("id =", "id\u00a0="),
-                     good.replace("2026-12-06", "2026-02-30")):
-            with self.subTest(text=text):
-                with self.assertRaises(ValueError):
-                    parser(text)
+class OSVConfigPolicyTest(unittest.TestCase):
+    def test_only_comments_and_blank_lines_are_accepted(self):
+        check = load_evidence().require_no_osv_overrides
+        check(" # no suppressions\r\n\t\n# [[IgnoredVulns]]\n")
+        check((SCRIPTS.parent.parent / "osv-scanner.toml").read_text())
+        for text in ("[[IgnoredVulns]]", "[packages]", 'id = "GO-2026-5932"', "# NUL\x00", "\u00a0# comment"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                check(text)
 
     def test_system_python_can_load_the_entrypoint(self):
         result = subprocess.run(["/usr/bin/python3", "-B", str(SCRIPTS / "security-evidence.py"), "contexts", "verify", "/nonexistent-context-fixture"], capture_output=True, text=True)

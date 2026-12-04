@@ -108,7 +108,7 @@ OSV source path is retained only as the canonical name `go.mod`.
 The sanitized `vulnerability-evidence` Actions artifact is retained for 14 days,
 including failed scans. It contains context manifests, source JSON, scanner/Go/DB
 metadata (including the database last-modified time), completion sidecars,
-evaluations, exception evidence, and an OSV metadata summary. Raw streams,
+evaluations, an independent OpenPGP closure record, and an OSV metadata summary. Raw streams,
 stderr text, absolute position paths, progress text, and advisory prose are never
 uploaded. Raw govulncheck streams are temporary, limited to 64 MiB per stream,
 and removed after evaluation. Only the named artifact directory is uploaded;
@@ -116,21 +116,18 @@ no environment dumps or request data are collected. Artifact access follows the
 repository's Actions permissions; download access is not made private by the
 sanitizer or upload action.
 
-`osv-scanner.toml` retains GO-2026-5932 only until **2026-12-06**, while the affected
-`golang.org/x/crypto/openpgp` family stays absent from every selected closure.
-The gate checks both conditions independently of OSV's ignore handling. Review
-the retained closures before expiry; an affected-package import or expiry blocks
-the exception. GO-2026-6505 remains a conditional `otel/sdk` module-graph match;
-it has no ignore entry and must not be called reachable without source/symbol
-evidence. Reassess it whenever the SDK/exporter enters a selected package closure
-or a source scan reports a callable symbol.
+The GO-2026-5932 OSV exception is retired. The checked-in
+`osv-scanner.toml` contains no suppressions. The evaluator accepts only comments
+and blank lines in that file; adding scanner overrides requires a policy change.
+Independently of OSV, the gate rejects the `golang.org/x/crypto/openpgp` package
+and its subpackages in every selected source closure and records successful checks
+in `openpgp-closure.json`. That check does not expire and runs before the Go
+source scans.
 
-The local exception reader intentionally accepts only the repository's one known
-`[[IgnoredVulns]]` block: unique `id`, `ignoreUntil`, and `reason` keys, simple
-unescaped double-quoted strings, a bare ISO date, comments, and blank lines. Other
-TOML forms, duplicate fields/blocks, unknown keys, and alternate quoting fail
-closed and require policy review. This small parser supports Python 3.9 without a
-TOML package dependency.
+GO-2026-6505 remains a conditional `otel/sdk` module-graph match; it has no ignore
+entry and must not be called reachable without source/symbol evidence. Reassess
+it whenever the SDK/exporter enters a selected package closure or a source scan
+reports a callable symbol.
 
 `make vulnerability-check` runs offline evaluator, workflow-policy, scanner-boundary,
 and selected-source fixture tests without installing scanners or consulting a

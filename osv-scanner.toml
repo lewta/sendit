@@ -1,7 +1,3 @@
-[[IgnoredVulns]]
-id = "GO-2026-5932"
-ignoreUntil = 2026-12-06
-reason = "Conditional module match: the openpgp package family must remain absent from every retained release and integration package closure. The source/symbol govulncheck gate checks reachability independently; .github/scripts/security-evidence.py checks package absence and this expiry. Reassess before 2026-12-06; do not renew from prior green job status alone."
-
-# GO-2026-6505 is deliberately not ignored: retain the otel/sdk module-coordinate
-# match as conditional metadata. Source-mode govulncheck decides callable findings.
+# No advisory suppressions. The evidence gate separately rejects any
+# golang.org/x/crypto/openpgp package in release and integration closures.
+# GO-2026-6505 remains unsuppressed and is evaluated separately for reachability.

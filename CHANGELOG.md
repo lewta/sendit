@@ -48,6 +48,7 @@
 - Update the pinned CodeQL action group to v4.39.5, including the Scorecard SARIF uploader, for the CodeQL 2.27.6 bundle.
 - Bumped the `peaceiris/actions-hugo` action from v3.2.1 to v3.3.0 for the documentation build, keeping the Hugo version at 0.147.1.
 - Bump github.com/chromedp/chromedp from v0.21.0 to v0.22.0 and github.com/chromedp/cdproto to v0.159.0 for upstream browser automation and protocol updates.
+- Update `github.com/charmbracelet/bubbletea` to v1.3.11, which marks its legacy module path deprecated without migrating Sendit to v2.
 - Bump go.yaml.in/yaml/v3 from v3.0.5 to v3.0.6 for upstream fixes, including quoting literal `<<` keys during encoding.
 - Bumped modernc.org/sqlite from v1.60.1 to v1.61.1 and aligned its transitive dependencies for upstream prepared-statement, context-cancellation, VFS, and provenance fixes.
 - Bumped github.com/pkg/sftp from v1.13.11 to v1.13.12 for stricter malformed-packet handling and upstream fixes.

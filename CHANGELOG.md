@@ -1,6 +1,8 @@
 ## [Unreleased]
 
 ### Security
+- Update `golang.org/x/net` to v0.64.0 for GO-2026-7052 and `golang.org/x/crypto` to its required v0.60.0. (#386)
+- Upgrade the pinned Go toolchains to 1.26.12 for upstream security fixes in `mime`, `mime/multipart`, and `net/http`, and keep advisory scan evidence aligned.
 - Retire the GO-2026-5932 OSV exception without expiring the independent OpenPGP package check or blocking fresh Go source scans.
 - Update the pinned OSV scanner action to upstream commit `d3c1414ded37de590f207572e37a7d180f1d0ef7`, using the v2.7.1 scanner image, and keep the offline workflow-policy fixture aligned with that pin.
 - Upgrade Go to 1.26.11 across local, docs-module, advisory-evidence, and digest-pinned Docker build toolchains for the upstream toolchain and `net/http` security fixes.
@@ -62,6 +64,7 @@
 - Update `modernc.org/sqlite` from v1.61.1 to v1.62.0 with its required `modernc.org/libc` v1.80.1 dependency.
 - Update `modernc.org/sqlite` to v1.63.0 for upstream query performance and correctness fixes.
 - Update `modernc.org/sqlite` to v1.64.0 for upstream connection cleanup and SQLite driver improvements used by Firefox replay.
+- Update `github.com/coder/websocket` to v1.8.16 for upstream handshake and close-frame fixes.
 
 
 ## [1.8.3] - 2026-10-21

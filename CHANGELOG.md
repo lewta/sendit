@@ -1,6 +1,8 @@
 ## [Unreleased]
 
 ### Security
+- Update `golang.org/x/net` to v0.64.0 for GO-2026-7052 and `golang.org/x/crypto` to its required v0.60.0. (#386)
+- Upgrade the pinned Go toolchains to 1.26.12 for upstream security fixes in `mime`, `mime/multipart`, and `net/http`, and keep advisory scan evidence aligned.
 - Retire the GO-2026-5932 OSV exception without expiring the independent OpenPGP package check or blocking fresh Go source scans.
 - Update the pinned OSV scanner action to upstream commit `d3c1414ded37de590f207572e37a7d180f1d0ef7`, using the v2.7.1 scanner image, and keep the offline workflow-policy fixture aligned with that pin.
 - Upgrade Go to 1.26.11 across local, docs-module, advisory-evidence, and digest-pinned Docker build toolchains for the upstream toolchain and `net/http` security fixes.
@@ -55,6 +57,7 @@
 - Bumped github.com/pkg/sftp from v1.13.11 to v1.13.12 for stricter malformed-packet handling and upstream fixes.
 - Update `github.com/pkg/sftp` to v1.13.13 for client fixes including session cleanup, duplicate handle rejection, and literal glob handling.
 - Bumped google.golang.org/grpc from v1.84.0 to v1.85.0 and aligned google.golang.org/genproto/googleapis/rpc for upstream fixes.
+- Update `github.com/miekg/dns` to v1.1.74 for upstream DNS library fixes.
 - Update `github.com/charmbracelet/lipgloss` to v1.1.1, which marks its legacy module path deprecated without migrating Sendit to v2.
 - Bumped github/codeql-action group (init/autobuild/analyze/upload-sarif) from v4.38.3 to v4.39.1 for upstream fixes.
 - Bumped `actions/setup-go` from v7.0.0 to v7.1.0 in CI, documentation, security, and release workflows while retaining the repository's configured Go version.

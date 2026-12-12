@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Security
+- Update `golang.org/x/net` to v0.64.0 for GO-2026-7052 and `golang.org/x/crypto` to its required v0.60.0. (#386)
 - Upgrade the pinned Go toolchains to 1.26.12 for upstream security fixes in `mime`, `mime/multipart`, and `net/http`, and keep advisory scan evidence aligned.
 - Retire the GO-2026-5932 OSV exception without expiring the independent OpenPGP package check or blocking fresh Go source scans.
 - Update the pinned OSV scanner action to upstream commit `d3c1414ded37de590f207572e37a7d180f1d0ef7`, using the v2.7.1 scanner image, and keep the offline workflow-policy fixture aligned with that pin.

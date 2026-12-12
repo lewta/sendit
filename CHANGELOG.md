@@ -47,6 +47,7 @@
 - Bumped `github.com/chromedp/chromedp` from v0.23.0 to v0.24.0 and aligned `github.com/chromedp/cdproto` to v0.160.1.
 - Update `github.com/chromedp/chromedp` to v0.24.2 and `github.com/chromedp/cdproto` to v0.160.12 for upstream browser automation and protocol fixes.
 - Update `golang.org/x/sys` from v0.49.0 to v0.50.0 for platform syscall, memory-information, and Unix control-message validation fixes.
+- Update `golang.org/x/sys` to v0.51.0 for upstream platform support and syscall fixes.
 - Bump the github/codeql-action group (init/autobuild/analyze/upload-sarif) from v4.39.1 to v4.39.3 for upstream fixes.
 - Update the pinned CodeQL action group to v4.39.5, including the Scorecard SARIF uploader, for the CodeQL 2.27.6 bundle.
 - Bumped the `peaceiris/actions-hugo` action from v3.2.1 to v3.3.0 for the documentation build, keeping the Hugo version at 0.147.1.

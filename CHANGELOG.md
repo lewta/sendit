@@ -44,6 +44,7 @@
 
 ### Changed
 - Bumped `golang.org/x/net` from v0.62.0 to v0.63.0 and `golang.org/x/crypto` from v0.58.0 to v0.59.0, aligning the related `golang.org/x` modules. The updated SSH library no longer supports DSA.
+- Update `golang.org/x/crypto` to v0.62.0 and align `golang.org/x/net` to v0.65.0 and `golang.org/x/text` to v0.45.0. (#394)
 - Update `github.com/chromedp/chromedp` from v0.22.0 to v0.23.0 for ordered target-detachment handling and the new detached-target and listener APIs.
 - Bumped `github.com/chromedp/chromedp` from v0.23.0 to v0.24.0 and aligned `github.com/chromedp/cdproto` to v0.160.1.
 - Update `github.com/chromedp/chromedp` to v0.24.2 and `github.com/chromedp/cdproto` to v0.160.12 for upstream browser automation and protocol fixes.

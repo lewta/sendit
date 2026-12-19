@@ -61,6 +61,7 @@
 - Bumped github.com/pkg/sftp from v1.13.11 to v1.13.12 for stricter malformed-packet handling and upstream fixes.
 - Update `github.com/pkg/sftp` to v1.13.13 for client fixes including session cleanup, duplicate handle rejection, and literal glob handling.
 - Bumped google.golang.org/grpc from v1.84.0 to v1.85.0 and aligned google.golang.org/genproto/googleapis/rpc for upstream fixes.
+- Update `google.golang.org/grpc` to v1.86.0 and align the transitive genproto RPC module. (#395)
 - Update `github.com/miekg/dns` to v1.1.74 for upstream DNS library fixes.
 - Update `github.com/charmbracelet/lipgloss` to v1.1.1, which marks its legacy module path deprecated without migrating Sendit to v2.
 - Bumped github/codeql-action group (init/autobuild/analyze/upload-sarif) from v4.38.3 to v4.39.1 for upstream fixes.

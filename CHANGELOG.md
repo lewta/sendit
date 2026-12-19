@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Security
+- Update the pinned CodeQL action group to v4.39.7, including the Scorecard SARIF uploader, for GHSA-r4rr-x8p7-qv2x. (#393)
 - Update `golang.org/x/net` to v0.64.0 for GO-2026-7052 and `golang.org/x/crypto` to its required v0.60.0. (#386)
 - Upgrade the pinned Go toolchains to 1.26.12 for upstream security fixes in `mime`, `mime/multipart`, and `net/http`, and keep advisory scan evidence aligned.
 - Retire the GO-2026-5932 OSV exception without expiring the independent OpenPGP package check or blocking fresh Go source scans.
@@ -43,9 +44,11 @@
 
 ### Changed
 - Bumped `golang.org/x/net` from v0.62.0 to v0.63.0 and `golang.org/x/crypto` from v0.58.0 to v0.59.0, aligning the related `golang.org/x` modules. The updated SSH library no longer supports DSA.
+- Update `golang.org/x/crypto` to v0.62.0 and align `golang.org/x/net` to v0.65.0 and `golang.org/x/text` to v0.45.0. (#394)
 - Update `github.com/chromedp/chromedp` from v0.22.0 to v0.23.0 for ordered target-detachment handling and the new detached-target and listener APIs.
 - Bumped `github.com/chromedp/chromedp` from v0.23.0 to v0.24.0 and aligned `github.com/chromedp/cdproto` to v0.160.1.
 - Update `github.com/chromedp/chromedp` to v0.24.2 and `github.com/chromedp/cdproto` to v0.160.12 for upstream browser automation and protocol fixes.
+- Update `github.com/chromedp/chromedp` to v0.24.8 and `github.com/chromedp/cdproto` to v0.161.4 for upstream browser startup and protocol fixes. (#396)
 - Update `golang.org/x/sys` from v0.49.0 to v0.50.0 for platform syscall, memory-information, and Unix control-message validation fixes.
 - Update `golang.org/x/sys` to v0.51.0 for upstream platform support and syscall fixes.
 - Bump the github/codeql-action group (init/autobuild/analyze/upload-sarif) from v4.39.1 to v4.39.3 for upstream fixes.

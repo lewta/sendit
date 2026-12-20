@@ -153,7 +153,7 @@ Examples:
 	cmd.Flags().StringVar(&fromHistory, "from-history", "", "Harvest visited URLs from local browser history (chrome|firefox|safari)")
 	cmd.Flags().StringVar(&fromBookmarks, "from-bookmarks", "", "Harvest bookmarked URLs from local browser bookmarks (chrome|firefox|safari)")
 	cmd.Flags().IntVar(&historyLimit, "history-limit", 100, "Cap the number of URLs imported from history (ordered by visit count)")
-	cmd.Flags().StringVar(&output, "output", "", "Write config to a file instead of stdout")
+	cmd.Flags().StringVar(&output, "output", "", "Write config to a file instead of stdout (existing POSIX file must be private)")
 
 	return cmd
 }
@@ -1042,6 +1042,9 @@ func emitGeneratedConfig(cmd *cobra.Command, targets []config.TargetConfig, outP
 		prepared, err := policy.PrepareExplicitOutput(outPath, false)
 		if err != nil {
 			return fmt.Errorf("creating %q: %w", outPath, err)
+		}
+		if runtime.GOOS != "windows" && prepared.Mode().Perm()&0o077 != 0 {
+			return errors.Join(fmt.Errorf("existing --output must have no group/other permission bits (use mode 0600)"), prepared.Abort())
 		}
 		f, err := prepared.Commit()
 		if err != nil {

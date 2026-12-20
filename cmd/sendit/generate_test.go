@@ -1246,3 +1246,46 @@ func TestTargetsFromCrawl_SitemapSchemeNormalised(t *testing.T) {
 		t.Error("expected /unique-from-sitemap from sitemap; not found")
 	}
 }
+
+func TestGenerateOverwritePrivateOutput(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX permissions")
+	}
+	dir := t.TempDir()
+	in := filepath.Join(dir, "targets.txt")
+	out := filepath.Join(dir, "config.yaml")
+	if err := os.WriteFile(in, []byte("https://example.com http\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(out, []byte("original"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name      string
+		mode      os.FileMode
+		wantError bool
+	}{{"shared", 0o640, true}, {"private", 0o600, false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := os.Chmod(out, tc.mode); err != nil {
+				t.Fatal(err)
+			}
+			cmd := generateCmd()
+			cmd.SetArgs([]string{"--targets-file", in, "--output", out})
+			cmd.SetIn(strings.NewReader("y\n"))
+			cmd.SetErr(&bytes.Buffer{})
+			cmd.SetOut(&bytes.Buffer{})
+			err := cmd.Execute()
+			got, readErr := os.ReadFile(out)
+			if readErr != nil {
+				t.Fatal(readErr)
+			}
+			if tc.wantError {
+				if err == nil || !strings.Contains(err.Error(), "group/other permission bits") || string(got) != "original" {
+					t.Fatalf("expected a permission error and unchanged destination: %v", err)
+				}
+			} else if err != nil || !strings.Contains(string(got), "https://example.com") {
+				t.Fatalf("expected a generated config: %v", err)
+			}
+		})
+	}
+}

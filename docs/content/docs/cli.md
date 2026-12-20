@@ -174,7 +174,7 @@ sendit start -c external.yaml --dry-run --config-trust=restricted \
   --allow-private-network 10.20.0.0/16
 ```
 
-`validate` and `start --dry-run` add a `Config policy:` summary with mode, explicit requested fields, and effective grants. `null` requests mean inherited; `[]` means explicitly removed. Trusted mode emits at most one broad-capability warning per command, including across reloads. Policy diagnostics contain names and normalized paths, not resolved values. Existing dry-run target examples can still contain application data.
+`validate` and `start --dry-run` add a `Config policy:` summary with mode, explicit requested fields, and effective grants. `null` requests mean inherited; `[]` means explicitly removed. Trusted mode emits at most one broad-capability warning per command, including across reloads. Policy diagnostics contain names and normalized paths, not resolved values. Existing dry-run target examples can still contain application data. Non-printable characters in displayed paths and target URLs are escaped.
 
 SIGHUP loads against the last accepted effective policy. A rejected config or engine reload keeps that policy. Omitted requests inherit it; removed grants cannot return without an operator-controlled restart. See [request syntax](../configuration/#capability_requests) and [remaining non-sandbox boundaries](../security/#configuration-trust-policy).
 

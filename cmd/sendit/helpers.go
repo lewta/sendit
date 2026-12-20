@@ -4,7 +4,11 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/lewta/sendit/internal/config"
 	"github.com/lewta/sendit/internal/task"
@@ -30,7 +34,7 @@ func printDryRun(path string, cfg *config.Config, duration time.Duration) error 
 		examples = selector.Examples()
 	}
 
-	fmt.Printf("Config: %s  ✓ valid\n\n", path)
+	fmt.Printf("Config: %s  ✓ valid\n\n", dryRunText(path))
 
 	// Compute total weight.
 	totalWeight := 0
@@ -49,7 +53,7 @@ func printDryRun(path string, cfg *config.Config, duration time.Duration) error 
 		if t.Type == "http" {
 			policy = map[int]string{0: "auto", 1: "HTTP/1.1", 2: "HTTP/2 (HTTPS)"}[t.HTTP.HTTPVersion]
 		}
-		fmt.Printf("  %-40s %-10s %-10d %-8s %s\n", examples[i].URL, t.Type, t.Weight, fmt.Sprintf("%.1f%%", share), policy)
+		fmt.Printf("  %-40s %-10s %-10d %-8s %s\n", dryRunText(examples[i].URL), t.Type, t.Weight, fmt.Sprintf("%.1f%%", share), policy)
 	}
 	fmt.Printf("  Total weight: %d\n", totalWeight)
 	fmt.Println()
@@ -88,6 +92,15 @@ func printDryRun(path string, cfg *config.Config, duration time.Duration) error 
 	fmt.Printf("Limits:\n  workers: %d (browser: %d) | cpu: %.0f%% | memory: %d MB\n",
 		l.MaxWorkers, l.MaxBrowserWorkers, l.CPUThresholdPct, l.MemoryThresholdMB)
 	return nil
+}
+
+// dryRunText preserves ordinary printable values and renders controls visibly.
+func dryRunText(value string) string {
+	if utf8.ValidString(value) && strings.IndexFunc(value, func(r rune) bool { return !unicode.IsPrint(r) }) < 0 {
+		return value
+	}
+	quoted := strconv.Quote(value)
+	return quoted[1 : len(quoted)-1]
 }
 
 func initLogger(level, format string) {

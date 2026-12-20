@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Security
+- Escape non-printable characters in dry-run paths and target URLs.
 - Update the pinned CodeQL action group to v4.39.7, including the Scorecard SARIF uploader, for GHSA-r4rr-x8p7-qv2x. (#393)
 - Update `golang.org/x/net` to v0.64.0 for GO-2026-7052 and `golang.org/x/crypto` to its required v0.60.0. (#386)
 - Upgrade the pinned Go toolchains to 1.26.12 for upstream security fixes in `mime`, `mime/multipart`, and `net/http`, and keep advisory scan evidence aligned.

@@ -31,7 +31,7 @@ targets:
 metrics:
   enabled: true
   bind_address: "0.0.0.0"  # required for Docker port publishing / Prometheus container scraping
-  prometheus_port: 9090
+  prometheus_port: 9090 # Docker Compose publishes this port on host loopback only.
 
 daemon:
   log_level: info

@@ -222,7 +222,7 @@ cd docker
 docker compose up --build
 ```
 
-Prometheus metrics and the `/healthz` liveness endpoint are exposed on port **9090**:
+The Docker quick start publishes Prometheus metrics and the `/healthz` liveness endpoint on **127.0.0.1:9090**. The optional Prometheus UI also binds to loopback at **127.0.0.1:9091**:
 
 ```sh
 curl localhost:9090/healthz

@@ -307,3 +307,25 @@ func TestPolicyAcceptsSafeFixtures(t *testing.T) {
 		}
 	}
 }
+
+func TestTelemetryHostBindings(t *testing.T) {
+	for _, tc := range []struct {
+		file, service, binding string
+	}{
+		{"docker-compose.yml", "sendit", "127.0.0.1:9090:9090"},
+		{"docker-compose.observability.yml", "prometheus", "127.0.0.1:9091:9090"},
+	} {
+		data, err := os.ReadFile(tc.file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var cfg compose
+		if err := yaml.Unmarshal(data, &cfg); err != nil {
+			t.Fatal(err)
+		}
+		svc := cfg.Services[tc.service]
+		if svc.NetworkMode != "" || len(svc.Ports) != 1 || svc.Ports[0] != tc.binding {
+			t.Fatalf("%s must publish only %s on the Compose network", tc.service, tc.binding)
+		}
+	}
+}

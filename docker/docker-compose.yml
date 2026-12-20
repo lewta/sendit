@@ -6,7 +6,7 @@ services:
     volumes:
       - ./config.yaml:/etc/sendit/config.yaml:ro
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     restart: unless-stopped
 
 # Optional dashboards require explicitly adding docker-compose.observability.yml.

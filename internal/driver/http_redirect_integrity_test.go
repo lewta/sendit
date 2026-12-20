@@ -220,3 +220,20 @@ func TestReplayHTTPRedirectDowngradeDeniedBeforeDestination(t *testing.T) {
 		t.Fatalf("cleartext destination received %d replay requests, want 0", hits.Load())
 	}
 }
+
+func TestRedirectPolicyMatchesDefaultRequestLimit(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "https://example.test/", nil)
+	for _, crossHost := range []bool{false, true} {
+		policy := NewHTTPDriver().redirectPolicy(crossHost)
+		via := make([]*http.Request, 10)
+		for i := range via {
+			via[i] = req
+		}
+		if err := policy(req, via[:9]); err != nil {
+			t.Fatalf("tenth request must be allowed: %v", err)
+		}
+		if err := policy(req, via); err != errRedirectLimit {
+			t.Fatalf("eleventh request must be rejected: %v", err)
+		}
+	}
+}

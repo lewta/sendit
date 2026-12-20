@@ -63,6 +63,10 @@ func NewHTTPDriverWithRedirectLimiter(redirectLimiter RedirectLimiter) *HTTPDriv
 // Apply the scheme requirement to every RoundTrip, including redirect hops.
 type httpsOnlyTransport struct{ *http.Transport }
 
+const maxHTTPRequests = 10
+
+var errRedirectLimit = errors.New("stopped after 10 requests in HTTP redirect chain")
+
 var errRedirectDowngrade = errors.New("redirect from HTTPS to HTTP is not allowed")
 
 func (t httpsOnlyTransport) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -74,6 +78,10 @@ func (t httpsOnlyTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 
 func (d *HTTPDriver) redirectPolicy(allowCrossHost bool) func(req *http.Request, via []*http.Request) error {
 	return func(req *http.Request, via []*http.Request) error {
+		// Match net/http: the initial request counts toward the limit.
+		if len(via) >= maxHTTPRequests {
+			return errRedirectLimit
+		}
 		if len(via) == 0 {
 			return nil
 		}

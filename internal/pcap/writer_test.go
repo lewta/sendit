@@ -366,3 +366,29 @@ func packetCount(t *testing.T, data []byte) int {
 	}
 	return count
 }
+
+func TestExportDefaultOutputAlongsideInput(t *testing.T) {
+	dir := t.TempDir()
+	for _, tc := range []struct{ input, output string }{
+		{"results.jsonl", "results.pcap"},
+		{"results", "results.pcap"},
+		{".results", ".results.pcap"},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			parent := filepath.Join(dir, tc.input+".archive")
+			if err := os.Mkdir(parent, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			input := filepath.Join(parent, tc.input)
+			if err := os.WriteFile(input, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := pcap.Export(input, ""); err != nil {
+				t.Fatal(err)
+			}
+			if got, err := os.Stat(filepath.Join(parent, tc.output)); err != nil || got.Size() != 24 {
+				t.Fatalf("expected a PCAP header beside input: %v", err)
+			}
+		})
+	}
+}

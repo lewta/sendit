@@ -403,7 +403,7 @@ min/avg/max latency: 4ms / 4ms / 4ms
 | Flag | Default | Description |
 |---|---|---|
 | `--pcap` | *(required)* | JSONL results file to convert to PCAP |
-| `--output` | *(input with `.pcap` extension)* | Output PCAP file path |
+| `--output` | *(same directory as input, with a `.pcap` extension)* | Output PCAP file path |
 
 ### PCAP export example
 

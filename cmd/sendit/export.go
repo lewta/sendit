@@ -42,7 +42,7 @@ Examples:
 	}
 
 	cmd.Flags().StringVar(&pcapIn, "pcap", "", "JSONL results file to convert to PCAP")
-	cmd.Flags().StringVar(&pcapOut, "output", "", "Output PCAP file path (default: input file with .pcap extension)")
+	cmd.Flags().StringVar(&pcapOut, "output", "", "Output PCAP file path (default: beside input, with .pcap extension)")
 
 	return cmd
 }

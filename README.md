@@ -277,7 +277,7 @@ Limits:
 ```
 
 Templated targets show one expanded example URL. UUIDs, timestamps, and randomly selected custom values vary between dry runs.
-`HTTP POLICY` is configured intent (`auto`, `HTTP/1.1`, or `HTTP/2 (HTTPS)`), not a negotiated result; dry-run sends no traffic.
+`HTTP POLICY` is configured intent (`auto`, `HTTP/1.1`, or `HTTP/2 (HTTPS)`), not a negotiated result; dry-run sends no traffic. Non-printable characters in displayed paths and target URLs are escaped.
 
 ---
 

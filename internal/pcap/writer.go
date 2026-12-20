@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -108,11 +109,12 @@ func (w *Writer) run(f *os.File) {
 // the input extension is replaced with ".pcap".
 func Export(inPath, outPath string) error {
 	if outPath == "" {
-		if idx := strings.LastIndex(inPath, "."); idx >= 0 {
-			outPath = inPath[:idx] + ".pcap"
-		} else {
-			outPath = inPath + ".pcap"
+		base := filepath.Base(inPath)
+		ext := filepath.Ext(base)
+		if ext == base {
+			ext = "" // A leading dot alone does not make a filename an extension.
 		}
+		outPath = filepath.Join(filepath.Dir(inPath), strings.TrimSuffix(base, ext)+".pcap")
 	}
 
 	in, err := os.Open(inPath)

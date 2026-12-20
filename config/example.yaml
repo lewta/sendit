@@ -67,7 +67,7 @@ target_defaults:
     headers:
       User-Agent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
     timeout_s: 15             # includes body reads; truncation/timeout is a request error
-    # allow_cross_host_redirects: false  # opt in for other hosts; HTTPS-to-HTTP is still rejected
+    # allow_cross_host_redirects: false  # opt in for other hosts; no HTTPS downgrade; ten requests per chain
   browser:
     scroll: false
     timeout_s: 30

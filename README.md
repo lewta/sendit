@@ -593,7 +593,7 @@ cd docker
 docker compose up --build
 ```
 
-Prometheus metrics are exposed on port **9090**. A liveness probe is available at `GET /healthz` on the same port.
+The Docker quick start publishes Prometheus metrics at **127.0.0.1:9090** and the optional Prometheus UI at **127.0.0.1:9091**. Container-to-container scraping stays on the Compose network. A liveness probe is available at `GET /healthz` on the same port.
 
 ### With Prometheus + Grafana
 

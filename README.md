@@ -304,7 +304,7 @@ sendit generate --url https://example.com --depth 2 --max-pages 50 --output conf
 
 The crawler fetches the seed URL, parses `<a href>` links, and follows same-origin links breadth-first. It permits ordinary public destinations by default and checks every resolved address immediately before each connection. A literal private IP is not implicit permission; use repeatable `--allow-private-network CIDR` grants for intentional lab/private crawls. Ambient proxy variables are not used by the crawler.
 
-`robots.txt` is respected by default; sitemap URLs and redirects are kept on the seed origin. Oversized HTML (5 MiB), sitemap (1 MiB), or robots (256 KiB) responses fail the crawl clearly. Absolute ceilings also bound discovered URLs (8,192), queued entries (4,096), sitemap entries (2,048) and depth (4), robots metadata (1,024), redirects (10), URL length (8,192 bytes), and total response bytes (64 MiB). Pass `--ignore-robots` to skip robots.txt enforcement. Generated, replay, and PCAP export destinations reject symlink/hard-link aliases before overwrite.
+`robots.txt` is respected by default; sitemap URLs and redirects are kept on the seed origin. Oversized HTML (5 MiB), sitemap (1 MiB), or robots (256 KiB) responses fail the crawl clearly. Absolute ceilings also bound discovered URLs (8,192), queued entries (4,096), sitemap entries (2,048) and depth (4), robots metadata (1,024), redirects (10), URL length (8,192 bytes), and total response bytes (64 MiB). Pass `--ignore-robots` to skip robots.txt enforcement. Generated, replay, and PCAP export destinations reject symlink/hard-link aliases before overwrite. On POSIX, generated configs require private permissions on existing destinations (for example, mode `0600`).
 
 ### From browser history
 

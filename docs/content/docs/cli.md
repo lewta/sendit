@@ -129,7 +129,7 @@ sendit generate --url http://10.20.0.4 --allow-private-network 10.20.0.0/16 --ou
 
 When crawling from a seed URL, links, sitemaps, and redirects stay on the seed origin. The crawler permits ordinary public destinations by default, disables ambient proxies, and checks every DNS answer immediately before each connection. Mixed public/private answers are denied without dialing; DNS is resolved again for each new connection. A literal private seed does not grant itself access—use repeatable `--allow-private-network CIDR` flags for intentional lab/private crawls.
 
-`robots.txt` is respected by default. Oversized HTML (5 MiB), sitemap (1 MiB), or robots (256 KiB) responses fail clearly. Absolute ceilings bound discovered URLs (8,192), queued entries (4,096), sitemap entries (2,048) and depth (4), robots metadata (1,024), redirects (10), URL length (8,192 bytes), and total response bytes (64 MiB). Generated output rejects symlink and hard-link aliases before overwrite.
+`robots.txt` is respected by default. Oversized HTML (5 MiB), sitemap (1 MiB), or robots (256 KiB) responses fail clearly. Absolute ceilings bound discovered URLs (8,192), queued entries (4,096), sitemap entries (2,048) and depth (4), robots metadata (1,024), redirects (10), URL length (8,192 bytes), and total response bytes (64 MiB). Generated output rejects symlink and hard-link aliases before overwrite. Existing POSIX destinations must have no group or other permission bits.
 
 ### Generate from browser history / bookmarks
 

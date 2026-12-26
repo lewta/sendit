@@ -68,6 +68,7 @@
 - Bumped google.golang.org/grpc from v1.84.0 to v1.85.0 and aligned google.golang.org/genproto/googleapis/rpc for upstream fixes.
 - Update `google.golang.org/grpc` to v1.86.0 and align the transitive genproto RPC module. (#395)
 - Update `github.com/miekg/dns` to v1.1.74 for upstream DNS library fixes.
+- Update `github.com/go-viper/mapstructure/v2` to v2.6.0 for decoding correctness and panic fixes. (#403)
 - Update `github.com/charmbracelet/lipgloss` to v1.1.1, which marks its legacy module path deprecated without migrating Sendit to v2.
 - Bumped github/codeql-action group (init/autobuild/analyze/upload-sarif) from v4.38.3 to v4.39.1 for upstream fixes.
 - Bumped `actions/setup-go` from v7.0.0 to v7.1.0 in CI, documentation, security, and release workflows while retaining the repository's configured Go version.

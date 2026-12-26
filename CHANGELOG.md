@@ -73,6 +73,7 @@
 - Bumped github/codeql-action group (init/autobuild/analyze/upload-sarif) from v4.38.3 to v4.39.1 for upstream fixes.
 - Bumped `actions/setup-go` from v7.0.0 to v7.1.0 in CI, documentation, security, and release workflows while retaining the repository's configured Go version.
 - Update the pinned OpenSSF Scorecard action to v2.6.0 for Scorecard v5.7.0 and publication status reporting.
+- Update the pinned golangci-lint action to v10.0.0 while retaining golangci-lint v2.12.2. (#404)
 - Update `modernc.org/sqlite` from v1.61.1 to v1.62.0 with its required `modernc.org/libc` v1.80.1 dependency.
 - Update `modernc.org/sqlite` to v1.63.0 for upstream query performance and correctness fixes.
 - Update `modernc.org/sqlite` to v1.64.0 for upstream connection cleanup and SQLite driver improvements used by Firefox replay.

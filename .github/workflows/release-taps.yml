@@ -69,9 +69,18 @@ jobs:
       # when this job finishes — in practice it lives for ~30–60 s.
       # Requires a GitHub App with Contents: Read and write on homebrew-tap
       # and scoop-bucket, installed on the lewta account.
+      - name: Require GitHub App private key
+        env:
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${APP_PRIVATE_KEY//[[:space:]]/}" ]]; then
+            echo "GitHub App private key is required; OIDC fallback is not permitted." >&2
+            exit 1
+          fi
       - name: Generate GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}

@@ -15,6 +15,7 @@
 - Require explicit protected-main release dispatch with an immutable approved commit/tag tuple, separate trusted control checkout, exact tag rechecks, published-release recovery gates, and strict tap checksums before credentials; pin GoReleaser to v2.19.0.
 - Updated the immutable actions/download-artifact pin used by the release workflow to v8.0.2.
 - Update the pinned GitHub App token action to v3.4.0 in the production and tap workflows, and align the release-policy test with the new pin.
+- Update the pinned GitHub App token action to v3.5.0, retaining explicit private-key authentication and rejecting missing keys before token minting. (#406)
 - Validate advisory traces and OSV metadata against their expected Go contexts before retaining source artifacts; reject malformed or diagnostic substitutions and support offline checks with the macOS Python 3.9 baseline.
 - Pin the existing source-mode govulncheck gate and OSV metadata complement; fail closed on incomplete evidence or reachable symbols, retain sanitized context-bound results for all release targets and integration tests, and enforce the existing advisory exception's package-closure condition and expiry.
 - Updated the immutable google/osv-scanner-action pin for v2.7.0 to its current upstream commit SHA.

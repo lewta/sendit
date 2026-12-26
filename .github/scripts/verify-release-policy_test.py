@@ -1,6 +1,7 @@
 """Secretless workflow policy gate; parse jobs to check trust/privilege ordering."""
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,7 +69,7 @@ class ReleasePolicy(unittest.TestCase):
         self.assertNotIn('${{ secrets.GITHUB_TOKEN }}', text)
         self.assertEqual(text.count('persist-credentials: false'), 2)
 
-        action = 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
+        action = 'actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e'
         self.assertIn(action, text)
         self.assertEqual(text.count(action), 2)
         self.assertIn('id: release-tag-token', text)
@@ -97,6 +98,31 @@ class ReleasePolicy(unittest.TestCase):
             other = (ROOT / f'.github/workflows/{name}.yml').read_text()
             self.assertNotIn('RELEASE_APP_CLIENT_ID', other)
             self.assertNotIn('RELEASE_APP_PRIVATE_KEY', other)
+
+    def test_app_token_minting_requires_nonblank_private_key(self):
+        for name, secret, count in (
+            ('release-production', 'RELEASE_APP_PRIVATE_KEY', 2),
+            ('release-taps', 'APP_PRIVATE_KEY', 1),
+        ):
+            text = (ROOT / f'.github/workflows/{name}.yml').read_text()
+            steps = text.split('\n      - ')
+            token_indexes = [i for i, step in enumerate(steps)
+                             if 'uses: actions/create-github-app-token@' in step]
+            self.assertEqual(len(token_indexes), count)
+            for i in token_indexes:
+                self.assertIn("actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e", steps[i])
+                self.assertIn("private-key: ${{ secrets." + secret + " }}", steps[i])
+                guard = steps[i - 1]
+                self.assertIn('name: Require GitHub App private key', guard)
+                self.assertIn('APP_PRIVATE_KEY: ${{ secrets.' + secret + ' }}', guard)
+                script = guard.split('run: |\n', 1)[1]
+                for value, expected in (('', False), (' \t\n ', False), ('fixture-key', True)):
+                    result = subprocess.run(['bash', '-c', script],
+                                            env={'APP_PRIVATE_KEY': value},
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode == 0, expected)
+                    if value.strip():
+                        self.assertNotIn(value, result.stdout + result.stderr)
 
     def test_candidate_code_runs_only_in_credential_free_preparation_job(self):
         text = self.prepare_candidate_job()
